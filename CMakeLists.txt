@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 project(NETWORK_fox_n_hounds)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -11,6 +11,9 @@ FetchContent_Declare(   # Fetches SFML from github and puts it in the build dire
     SFML
     GIT_REPOSITORY https://github.com/SFML/SFML.git
     GIT_TAG 3.1.0 )   # Makes sure to fetch SFML version 3.1.0)
+
+# Force SFML to build its own internal dependencies (MbedTLS, etc.) on Linux
+set(SFML_USE_SYSTEM_DEPS OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(SFML)    # Makes sure SFML and its dependencies are avaiable for the project
 
