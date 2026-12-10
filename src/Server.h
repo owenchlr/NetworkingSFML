@@ -6,10 +6,12 @@
 #include <iostream>
 #include <mutex>
 #include <memory>
+#include "Board.h"
 
 class Server
 {
 	public:
+		Server(std::shared_ptr<Board> _board);
 		void init();
 		void run();
 		void listen(sf::TcpSocket& c_socket);
@@ -24,4 +26,6 @@ class Server
 
 		bool running = true;
 		std::mutex mutex;
+
+		std::shared_ptr<Board> board;
 };

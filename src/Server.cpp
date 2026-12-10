@@ -1,5 +1,11 @@
 #include "Server.h"
 
+
+Server::Server(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
 void Server::init()
 {
 	if (listener == nullptr)

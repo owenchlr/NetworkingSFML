@@ -4,6 +4,7 @@
 #include <iostream>
 #include <atomic>
 #include <thread>
+#include "Board.h"
 
 class Client
 {
@@ -16,4 +17,6 @@ class Client
 
 	private:
 		std::unique_ptr<sf::TcpSocket> socket;
+
+		std::shared_ptr<Board> board;
 };
