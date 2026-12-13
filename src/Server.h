@@ -7,6 +7,8 @@
 #include <mutex>
 #include <memory>
 #include "Board.h"
+#include "SFML/Network/Packet.hpp"
+#include "SFML/System/Vector2.hpp"
 
 class Server
 {
@@ -18,6 +20,9 @@ class Server
 		void send(std::string buffer, sf::TcpSocket & c_socket);
 		void input();
 		void relay(std::string buffer, sf::TcpSocket& c_socket);
+
+		sf::Packet packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination);
+		void unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f& _origin, sf::Vector2f& _destination);
 
 	private:
 		std::vector<std::thread> workers;

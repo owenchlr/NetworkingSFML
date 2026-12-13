@@ -1,5 +1,11 @@
 #include "Client.h"
 
+
+Client::Client(std::shared_ptr<Board> _board) : board(_board)
+{
+
+}
+
 void Client::connect()
 {
 	if (socket == nullptr)
