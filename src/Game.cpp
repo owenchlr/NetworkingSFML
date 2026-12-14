@@ -1,7 +1,10 @@
 
 #include "Game.h"
+#include "SFML/Network/Packet.hpp"
 #include "Tile.h"
+#include <cstddef>
 #include <iostream>
+#include <vector>
 
 Game::Game(sf::RenderWindow& game_window)
   : window(game_window)
@@ -43,7 +46,20 @@ bool Game::init()
 
 void Game::update(float dt)
 {
-
+    std::vector<Move> moves = board->update();
+    if (!moves.empty())
+    {
+        if (server != nullptr)
+        {
+            sf::Packet packet = server->packData("", moves.back().origin, moves.back().destination);
+            server->sendMove(packet);
+        }
+        else if (client != nullptr)
+        {
+            sf::Packet packet = client->packData("", moves.back().origin, moves.back().destination);
+            client->sendMove(packet);
+        }
+    }
 }
 
 void Game::render()

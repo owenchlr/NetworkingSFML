@@ -98,3 +98,11 @@ void Client::unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f 
 {
 	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
 }
+
+void Client::sendMove(sf::Packet packet)
+{
+	if (connected)
+	{
+		socket->send(packet);
+	}
+}

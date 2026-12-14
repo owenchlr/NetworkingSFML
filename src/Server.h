@@ -8,6 +8,7 @@
 #include <memory>
 #include "Board.h"
 #include "SFML/Network/Packet.hpp"
+#include "SFML/Network/Socket.hpp"
 #include "SFML/System/Vector2.hpp"
 #include "PacketHandling.h"
 
@@ -22,9 +23,10 @@ class Server
 		void input();
 		void relay(sf::Packet & packet, sf::TcpSocket & c_socket);
 
-		sf::Packet packData(std::string _string = "", sf::Vector2f _origin = {0, 0}, sf::Vector2f _destination = {0, 0}) const;
+		sf::Packet packData(std::string _string = "", sf::Vector2f _origin = {-1, -1}, sf::Vector2f _destination = {-1, -1}) const;
 		void unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f & _origin, sf::Vector2f & _destination);
 
+		void sendMove(sf::Packet packet);
 	private:
 		std::vector<std::thread> workers;
 		std::vector<std::unique_ptr<sf::TcpSocket>> connections;

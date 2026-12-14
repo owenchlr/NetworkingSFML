@@ -1,5 +1,9 @@
 #include "Server.h"
 #include "SFML/Network/Packet.hpp"
+#include "SFML/Network/Socket.hpp"
+#include "SFML/Network/TcpSocket.hpp"
+#include <memory>
+#include <mutex>
 
 
 Server::Server(std::shared_ptr<Board> _board) : board(_board)
@@ -96,6 +100,12 @@ void Server::listen(sf::TcpSocket & c_socket)
 
 			unpackData(packet, string, origin, destination);
 
+
+			if (origin.x >= 0 && destination.x >= 0)
+			{
+				board->moveByCoords(origin, destination);
+			}
+
 			relay(packet, c_socket);
 		}
 	}
@@ -126,4 +136,14 @@ sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vecto
 void Server::unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f & _origin, sf::Vector2f & _destination)
 {
 	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+}
+
+void Server::sendMove(sf::Packet packet)
+{
+	std::lock_guard<std::mutex> lck(mutex);
+
+	for (std::unique_ptr<sf::TcpSocket> & connection : connections)
+	{
+		connection->send(packet);
+	}
 }
