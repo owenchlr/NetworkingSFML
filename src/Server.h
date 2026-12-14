@@ -17,13 +17,13 @@ class Server
 		Server(std::shared_ptr<Board> _board);
 		void init();
 		void run();
-		void listen(sf::TcpSocket& c_socket);
+		void listen(sf::TcpSocket & c_socket);
 		void send(std::string buffer, sf::TcpSocket & c_socket);
 		void input();
-		void relay(std::string buffer, sf::TcpSocket& c_socket);
+		void relay(sf::Packet & packet, sf::TcpSocket & c_socket);
 
 		sf::Packet packData(std::string _string = "", sf::Vector2f _origin = {0, 0}, sf::Vector2f _destination = {0, 0}) const;
-		void unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f& _origin, sf::Vector2f& _destination);
+		void unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f & _origin, sf::Vector2f & _destination);
 
 	private:
 		std::vector<std::thread> workers;

@@ -1,8 +1,10 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include "SFML/System/Vector2.hpp"
 #include "Tile.h"
 #include "Player.h"
+#include <mutex>
 
 enum Colour // This ordering is important!
 {
@@ -10,43 +12,55 @@ enum Colour // This ordering is important!
 	BLACK
 };
 
+struct Move
+{
+	public:
+		sf::Vector2f origin;
+		sf::Vector2f destination;
+};
+
 class Board
 {
-public:
-	Board(sf::RenderWindow& _window);
-	void init();
-	void render();
-	void update();
-	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
-	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
-	void mouseMoved(const sf::Event::MouseMoved* event);
-	void endTurn();
+	public:
+		Board(sf::RenderWindow& _window);
+		void init();
+		void render();
+		std::vector<Move> update();
+		void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
+		void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
+		void mouseMoved(const sf::Event::MouseMoved* event);
+		void endTurn();
+		void moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination);
 
-private:
-	sf::RenderWindow& window;
+	private:
+		sf::RenderWindow& window;
 
-	//Board implementation
-	sf::Vector2i grid_size;
-	sf::Vector2f grid_origin;
-	std::vector<std::shared_ptr<Tile>> grid;
-	std::unique_ptr<sf::Texture> board_texture;
-	std::unique_ptr<sf::Sprite> board_sprite;
+		//Board implementation
+		sf::Vector2i grid_size;
+		sf::Vector2f grid_origin;
+		std::vector<std::shared_ptr<Tile>> grid;
+		std::unique_ptr<sf::Texture> board_texture;
+		std::unique_ptr<sf::Sprite> board_sprite;
 
-	std::unique_ptr<sf::Font> font;
-	std::vector<std::unique_ptr<sf::Text>> board_column_nums;
-	std::vector<std::unique_ptr<sf::Text>> board_row_nums;
+		std::unique_ptr<sf::Font> font;
+		std::vector<std::unique_ptr<sf::Text>> board_column_nums;
+		std::vector<std::unique_ptr<sf::Text>> board_row_nums;
 
-	//Pieces
-	std::vector<std::unique_ptr<sf::Texture>> piece_textures;
-	sf::Vector2f piece_size_target;
-	sf::Vector2f piece_origin;
+		//Pieces
+		std::vector<std::unique_ptr<sf::Texture>> piece_textures;
+		sf::Vector2f piece_size_target;
+		sf::Vector2f piece_origin;
 
-	//Players to own the pieces
-	std::vector<std::unique_ptr<Player>> players;
+		//Players to own the pieces
+		std::vector<std::unique_ptr<Player>> players;
 
-	//Mouse interactions with the board & pieces Maybe change these to weak pointers
-	std::shared_ptr<Piece> held_piece = nullptr;
-	std::shared_ptr<Tile> hover_tile = nullptr;
+		//Mouse interactions with the board & pieces Maybe change these to weak pointers
+		std::shared_ptr<Piece> held_piece = nullptr;
+		std::shared_ptr<Tile> hover_tile = nullptr;
 
-	int current_turn;
+		int current_turn;
+
+		std::mutex board_mutex;
+
+		std::vector<Move> moves;
 };

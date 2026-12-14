@@ -28,7 +28,6 @@ bool Game::init()
     host_text = std::make_unique<sf::Text>(*font1);
     join_text = std::make_unique<sf::Text>(*font1);
 
-
     host_text->setFont(*font1);
     host_text->setString("Host Game");
     host_text->setPosition({ 900, 100 });
@@ -62,7 +61,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Creating Sever\n";
-            server = std::make_unique<Server>();
+            server = std::make_unique<Server>(board);
             server->init();
             std::thread server_thread([&] {server->run();});
             server_thread.detach();
@@ -71,7 +70,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         {
             game_state = GAME;
             std::cout << "Attempting connection to server\n";
-            client = std::make_unique<Client>();
+            client = std::make_unique<Client>(board);
             client->connect();
             std::thread client_thread([&] {client->run();});
             client_thread.detach();

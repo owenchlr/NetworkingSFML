@@ -27,7 +27,7 @@ void Server::run()
 
 	while (running)
 	{
-		sf::TcpSocket& c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
+		sf::TcpSocket & c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
 
 		if (listener->accept(c_sock) != sf::Socket::Status::Done)
 		{
@@ -63,24 +63,24 @@ void Server::input()
 		std::getline(std::cin, str);
 		std::cin.clear();
 
+		sf::Packet packet = packData(str);
+
 		std::lock_guard<std::mutex> lck(mutex);
 		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 		{
-			connection->send(reinterpret_cast<char*>(str.data()), str.length());
+			connection->send(packet);
 		}
 	}
 }
 
-void Server::listen(sf::TcpSocket& c_socket)
+void Server::listen(sf::TcpSocket & c_socket)
 {
 	bool continue_receiving = true;
 
-	char data[1028];
-	std::size_t received;
-
 	while (continue_receiving)
 	{
-		sf::Socket::Status status = c_socket.receive(data, 1028, received);
+		sf::Packet packet;
+		sf::Socket::Status status = c_socket.receive(packet);
 
 		if (status == sf::Socket::Status::Disconnected)
 		{
@@ -88,24 +88,30 @@ void Server::listen(sf::TcpSocket& c_socket)
 			std::cout << "Disconnected\n";
 		}
 
-		if (received < 1028) { data[received] = '\0'; }
-		relay(data, c_socket);
+		else 
+		{
+			std::string string;
+			sf::Vector2f origin;
+			sf::Vector2f destination;
 
-		std::cout << reinterpret_cast<char*>(data) << "\n";
+			unpackData(packet, string, origin, destination);
+
+			relay(packet, c_socket);
+		}
 	}
 
 	c_socket.disconnect();
 }
 
-void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
+void Server::relay(sf::Packet & packet, sf::TcpSocket & c_socket)
 {
-	char* message = reinterpret_cast<char*>(buffer.data());
 	std::lock_guard < std::mutex> lck(mutex);
+
 	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 	{
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{
-			connection->send(message, buffer.size());
+			connection->send(packet);
 		}
 	}
 }
@@ -117,7 +123,7 @@ sf::Packet Server::packData(std::string _string, sf::Vector2f _origin, sf::Vecto
 	return packet;
 }
 
-void Server::unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+void Server::unpackData(sf::Packet _packet, std::string & _string, sf::Vector2f & _origin, sf::Vector2f & _destination)
 {
 	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
 }

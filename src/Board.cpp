@@ -1,5 +1,8 @@
 #include <iostream>
+#include <vector>
 #include "Board.h"
+#include "SFML/System/Vector2.hpp"
+#include "Tile.h"
 
 Board::Board(sf::RenderWindow& _window) : window(_window)
 {
@@ -7,9 +10,17 @@ Board::Board(sf::RenderWindow& _window) : window(_window)
     current_turn = 0;
 }
 
-void Board::update()
+std::vector<Move> Board::update()
 {
+    std::vector<Move> to_send;
 
+    if (!moves.empty())
+    {
+        to_send.emplace_back(moves.back());
+        moves.clear();
+    }
+
+    return to_send;
 }
 
 void Board::init()
@@ -126,6 +137,9 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
             {
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
+                moves.emplace_back(Move{
+                    sf::Vector2f(piece->getOrigin()), 
+                    sf::Vector2f(piece->getDestination())});
                 //If the piece has been placed, and it's not where it came from, end the turn
                 endTurn();
             }
@@ -215,5 +229,15 @@ void Board::endTurn()
     if (current_turn >= players.size())
     {
         current_turn = 0;
+    }
+}
+
+void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
+{
+    std::lock_guard<std::mutex> lck(board_mutex);
+    if (grid[_destination.x + _destination.y * grid_size.x]->getPiece() == nullptr)
+    {
+        grid[_origin.x + _origin.y * grid_size.x]->movePiece(*grid[_destination.x + _destination.y * grid_size.x]);
+        endTurn();
     }
 }
