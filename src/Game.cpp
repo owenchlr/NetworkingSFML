@@ -75,6 +75,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
     {
         if (host_text->getGlobalBounds().contains(sf::Vector2f(event->position)))
         {
+            board->assignPlayerNumber(0);
             game_state = GAME;
             std::cout << "Creating Sever\n";
             server = std::make_unique<Server>(board);
@@ -84,6 +85,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
         }
         else if (join_text->getGlobalBounds().contains(sf::Vector2f(event->position)))
         {
+            board->assignPlayerNumber(1);
             game_state = GAME;
             std::cout << "Attempting connection to server\n";
             client = std::make_unique<Client>(board);

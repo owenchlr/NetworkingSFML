@@ -31,6 +31,8 @@ class Board
 		void mouseMoved(const sf::Event::MouseMoved* event);
 		void endTurn();
 		void moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination);
+		void assignPlayerNumber(int num) {player_number = num;}
+		int getPlayerNumber() {return player_number;}
 
 	private:
 		sf::RenderWindow& window;
@@ -59,8 +61,10 @@ class Board
 		std::shared_ptr<Tile> hover_tile = nullptr;
 
 		int current_turn;
-
+		int player_number = 2;
+		
 		std::mutex board_mutex;
 
 		std::vector<Move> moves;
+		
 };

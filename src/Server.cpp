@@ -70,7 +70,7 @@ void Server::input()
 		sf::Packet packet = packData(str);
 
 		std::lock_guard<std::mutex> lck(mutex);
-		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+		for (std::unique_ptr<sf::TcpSocket> & connection : connections)
 		{
 			connection->send(packet);
 		}
@@ -100,6 +100,10 @@ void Server::listen(sf::TcpSocket & c_socket)
 
 			unpackData(packet, string, origin, destination);
 
+			if (string.length() > 0)
+			{
+				std::cout << string << "\n";
+			}
 
 			if (origin.x >= 0 && destination.x >= 0)
 			{
@@ -117,7 +121,7 @@ void Server::relay(sf::Packet & packet, sf::TcpSocket & c_socket)
 {
 	std::lock_guard < std::mutex> lck(mutex);
 
-	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	for (std::unique_ptr<sf::TcpSocket> & connection : connections)
 	{
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{

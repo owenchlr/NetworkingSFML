@@ -83,6 +83,7 @@
         players.reserve(2);
         players.emplace_back(std::make_unique<Player>(RED));
         players.emplace_back(std::make_unique<Player>(BLACK));
+        
 
         // Add the fox (red) piece and place it in position 3,7 on the board
         players[RED]->addPiece(std::make_shared<Piece>(*piece_textures[RED], RED, piece_size_target, piece_origin));
@@ -104,8 +105,8 @@
     {
         if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
         {
-            if (hover_tile->getPiece()->getPlayerID() == current_turn)
-            {
+            if (hover_tile->getPiece()->getPlayerID() == current_turn && player_number == current_turn)
+            {   
                 hover_tile->clicked(event, held_piece);
             }
         }
@@ -140,7 +141,7 @@
                     moves.emplace_back(Move{
                                         sf::Vector2f(piece->getOrigin()), 
                                         sf::Vector2f(piece->getDestination())});
-                                        
+                    
                     //If the piece has been placed, and it's not where it came from, end the turn
                     endTurn();
                 }
